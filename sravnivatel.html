@@ -1,0 +1,431 @@
+<!-- === СРАВНИВАТЕЛЬ / ЧАСТЬ 1 === -->
+
+<div class="cmp-wrapper">
+  <h1 class="cmp-title">Сравниватель</h1>
+  <div id="cmp-cards"></div>
+  <button class="cmp-add" id="cmpAddBtn">Добавить</button>
+</div>
+
+<style>
+
+body{
+  margin:0;
+  background:#f5f5f5;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+}
+
+.cmp-wrapper{
+  max-width:480px;
+  margin:0 auto;
+  padding:20px 16px 40px;
+}
+
+.cmp-title{
+  text-align:center;
+  font-size:28px;
+  font-weight:700;
+  margin-bottom:24px;
+}
+
+.cmp-card{
+  border-radius:22px;
+  padding:20px;
+  margin-bottom:20px;
+  border:1.5px solid #e0e0e0;
+  background:#ffffff;
+  box-shadow:0 8px 24px rgba(0,0,0,0.05);
+  transition:.25s;
+}
+
+/* Цвет состояния */
+.cmp-green{ border-color:#34A853 !important; }
+.cmp-red{ border-color:#EA4335 !important; }
+.cmp-yellow{ border-color:#FBBC05 !important; }
+
+/* Верхняя строка */
+.cmp-top{
+  display:flex;
+  gap:10px;
+  margin-bottom:18px;
+}
+
+.cmp-switch{
+  display:flex;
+  flex:1;
+  background:#f0f0f0;
+  border-radius:14px;
+  overflow:hidden;
+}
+
+.cmp-switch button{
+  flex:1;
+  height:48px;
+  border:none;
+  background:transparent;
+  font-weight:600;
+  cursor:pointer;
+  transition:.25s;
+}
+
+.cmp-switch .active{
+  background:#4285F4;
+  color:#fff;
+}
+
+.cmp-green .cmp-switch .active{ background:#34A853 !important; }
+.cmp-red .cmp-switch .active{ background:#EA4335 !important; }
+.cmp-yellow .cmp-switch .active{ background:#FBBC05 !important; }
+
+.cmp-delete{
+  width:48px;
+  height:48px;
+  border:none;
+  border-radius:14px;
+  background:#eeeeee;
+  cursor:pointer;
+  font-size:20px;
+  transition:.2s;
+}
+
+.cmp-delete:hover{
+  background:#EA4335;
+  color:#fff;
+}
+
+.cmp-label{
+  font-size:13px;
+  font-weight:600;
+  margin-bottom:8px;
+  display:block;
+}
+
+.cmp-input{
+  width:100%;
+  height:48px;
+  padding:0 14px;
+  font-size:16px;
+  border-radius:14px;
+  border:1px solid #ddd;
+  box-sizing:border-box;
+  margin-bottom:18px;
+  outline:none;
+}
+
+.cmp-input[type=number]::-webkit-inner-spin-button,
+.cmp-input[type=number]::-webkit-outer-spin-button{
+  -webkit-appearance:none;
+  margin:0;
+}
+
+.cmp-input[type=number]{
+  -moz-appearance:textfield;
+}
+
+.cmp-radio-group{
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+  margin-bottom:20px;
+}
+
+.cmp-radio-group label{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  font-size:15px;
+  padding:6px 0;
+}
+
+.cmp-radio-group input[type="radio"]{
+  width:20px;
+  height:20px;
+}
+
+.cmp-metrics{
+  display:flex;
+  gap:12px;
+  margin-top:10px;
+}
+
+.cmp-metric{
+  flex:1;
+  border-radius:18px;
+  padding:16px 10px;
+  text-align:center;
+  font-weight:700;
+  color:#fff;
+  background:#4285F4;
+  transition:.25s;
+}
+
+.cmp-metric small{
+  display:block;
+  font-size:12px;
+  opacity:.9;
+  margin-bottom:6px;
+}
+
+.cmp-green .cmp-metric{ background:#34A853; }
+.cmp-red .cmp-metric{ background:#EA4335; }
+.cmp-yellow .cmp-metric{ background:#FBBC05; }
+
+.cmp-add{
+  width:100%;
+  height:48px;
+  border:none;
+  border-radius:16px;
+  background:#4285F4;
+  color:#fff;
+  font-size:16px;
+  font-weight:600;
+  cursor:pointer;
+}
+
+</style>
+
+<!-- === КОНЕЦ ЧАСТИ 1 === -->
+
+<!-- === СРАВНИВАТЕЛЬ / ЧАСТЬ 2 === -->
+
+<script>
+
+let cardCounter = 0;
+
+/* Округление до 2 знаков */
+function round2(n){
+  return parseFloat(n.toFixed(2));
+}
+
+/* Создание карточки */
+function createCard(){
+
+  cardCounter++;
+  const id = cardCounter;
+
+  const card = document.createElement("div");
+  card.className = "cmp-card";
+  card.dataset.type = "product";
+
+  card.innerHTML = `
+    <div class="cmp-top">
+      <div class="cmp-switch">
+        <button class="mode active" data-type="product">Товар</button>
+        <button class="mode" data-type="expense">Расход</button>
+      </div>
+      <button class="cmp-delete">×</button>
+    </div>
+
+    <label class="cmp-label">Название</label>
+    <input type="text" class="cmp-input name">
+
+    <label class="cmp-label">Цена (₽)</label>
+    <input type="number" class="cmp-input price">
+
+    <div class="product-fields">
+      <label class="cmp-label">Количество</label>
+      <input type="number" class="cmp-input amount">
+
+      <div class="cmp-radio-group">
+        <label><input type="radio" name="unit-${id}" value="g" checked> Граммы</label>
+        <label><input type="radio" name="unit-${id}" value="ml"> Миллилитры</label>
+        <label><input type="radio" name="unit-${id}" value="pcs"> Штуки</label>
+      </div>
+    </div>
+
+    <div class="expense-fields" style="display:none;">
+      <div class="cmp-radio-group">
+        <label><input type="radio" name="period-${id}" value="month" checked> В месяц</label>
+        <label><input type="radio" name="period-${id}" value="year"> В год</label>
+        <label><input type="radio" name="period-${id}" value="once"> Разовая</label>
+      </div>
+
+      <div class="lifetime" style="display:none;">
+        <label class="cmp-label">Срок использования (лет)</label>
+        <input type="number" class="cmp-input years">
+      </div>
+    </div>
+
+    <div class="cmp-metrics">
+      <div class="cmp-metric">
+        <small class="label1">₽ за 1 грамм</small>
+        <span class="m1">—</span>
+      </div>
+      <div class="cmp-metric">
+        <small class="label2">₽ за 1 кг</small>
+        <span class="m2">—</span>
+      </div>
+    </div>
+  `;
+
+  attachEvents(card, id);
+  return card;
+}
+
+/* Навешивание событий */
+function attachEvents(card, id){
+
+  /* Удаление */
+  card.querySelector(".cmp-delete").onclick = ()=>{
+    const cards = document.querySelectorAll(".cmp-card");
+    if(cards.length > 1){
+      card.remove();
+      compare();
+    }
+  };
+
+  /* Переключение режима */
+  card.querySelectorAll(".mode").forEach(btn=>{
+    btn.onclick = ()=>{
+      card.dataset.type = btn.dataset.type;
+
+      card.querySelectorAll(".mode").forEach(b=>b.classList.remove("active"));
+      btn.classList.add("active");
+
+      card.querySelector(".product-fields").style.display =
+        btn.dataset.type === "product" ? "block" : "none";
+
+      card.querySelector(".expense-fields").style.display =
+        btn.dataset.type === "expense" ? "block" : "none";
+
+      calculate(card, id);
+    };
+  });
+
+  /* Радио периода */
+  card.querySelectorAll(`input[name="period-${id}"]`).forEach(r=>{
+    r.onchange = ()=>{
+      card.querySelector(".lifetime").style.display =
+        r.value === "once" ? "block" : "none";
+      calculate(card, id);
+    };
+  });
+
+  /* Радио единиц */
+  card.querySelectorAll(`input[name="unit-${id}"]`).forEach(r=>{
+    r.onchange = ()=> calculate(card, id);
+  });
+
+  /* Любой ввод */
+  card.addEventListener("input", ()=> calculate(card, id));
+}
+
+/* Расчёт */
+function calculate(card, id){
+
+  const price = parseFloat(card.querySelector(".price").value);
+
+  if(!price){
+    clearMetrics(card);
+    compare();
+    return;
+  }
+
+  /* ТОВАР */
+  if(card.dataset.type === "product"){
+
+    const amount = parseFloat(card.querySelector(".amount").value);
+    if(!amount){
+      clearMetrics(card);
+      compare();
+      return;
+    }
+
+    const unit = card.querySelector(`input[name="unit-${id}"]:checked`).value;
+
+    const perUnit = round2(price / amount);
+    let perStandard = 0;
+
+    if(unit === "g"){
+      card.querySelector(".label1").textContent = "₽ за 1 грамм";
+      card.querySelector(".label2").textContent = "₽ за 1 кг";
+      perStandard = round2(perUnit * 1000);
+    }
+
+    if(unit === "ml"){
+      card.querySelector(".label1").textContent = "₽ за 1 мл";
+      card.querySelector(".label2").textContent = "₽ за 1 литр";
+      perStandard = round2(perUnit * 1000);
+    }
+
+    if(unit === "pcs"){
+      card.querySelector(".label1").textContent = "₽ за 1 штуку";
+      card.querySelector(".label2").textContent = "₽ за 100 штук";
+      perStandard = round2(perUnit * 100);
+    }
+
+    card.querySelector(".m1").textContent = perUnit + " ₽";
+    card.querySelector(".m2").textContent = perStandard + " ₽";
+  }
+
+  /* РАСХОД */
+  if(card.dataset.type === "expense"){
+
+    const period = card.querySelector(`input[name="period-${id}"]:checked`).value;
+    const years = parseFloat(card.querySelector(".years").value) || 1;
+
+    let yearly = 0;
+
+    if(period === "month") yearly = price * 12;
+    if(period === "year") yearly = price;
+    if(period === "once") yearly = price / years;
+
+    const daily = round2(yearly / 365);
+
+    card.querySelector(".label1").textContent = "₽ в день";
+    card.querySelector(".label2").textContent = "₽ в год";
+
+    card.querySelector(".m1").textContent = daily + " ₽";
+    card.querySelector(".m2").textContent = round2(yearly) + " ₽";
+  }
+
+  compare();
+}
+
+/* Очистка */
+function clearMetrics(card){
+  card.querySelector(".m1").textContent = "—";
+  card.querySelector(".m2").textContent = "—";
+}
+
+/* Сравнение */
+function compare(){
+
+  const cards = document.querySelectorAll(".cmp-card");
+
+  ["product","expense"].forEach(type=>{
+
+    const group = [...cards].filter(c=>c.dataset.type === type);
+    const values = group
+      .map(c=>parseFloat(c.querySelector(".m2").textContent))
+      .filter(v=>!isNaN(v));
+
+    group.forEach(c=>c.classList.remove("cmp-green","cmp-red","cmp-yellow"));
+
+    if(values.length < 2) return;
+
+    const min = Math.min(...values);
+    const max = Math.max(...values);
+
+    group.forEach(c=>{
+      const v = parseFloat(c.querySelector(".m2").textContent);
+      if(v === min) c.classList.add("cmp-green");
+      else if(v === max) c.classList.add("cmp-red");
+      else c.classList.add("cmp-yellow");
+    });
+
+  });
+}
+
+/* Кнопка добавить */
+document.getElementById("cmpAddBtn").onclick = ()=>{
+  document.getElementById("cmp-cards").appendChild(createCard());
+};
+
+/* Первая карточка */
+document.addEventListener("DOMContentLoaded", ()=>{
+  document.getElementById("cmp-cards").appendChild(createCard());
+});
+
+</script>
+
+<!-- === КОНЕЦ ЧАСТИ 2 === -->
