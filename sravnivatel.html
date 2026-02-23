@@ -1,10 +1,9 @@
-<!-- === СРАВНИВАТЕЛЬ / ЧАСТЬ 1 === -->
-
-<div class="cmp-wrapper">
-  <h1 class="cmp-title">Сравниватель</h1>
-  <div id="cmp-cards"></div>
-  <button class="cmp-add" id="cmpAddBtn">Добавить</button>
-</div>
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Сравниватель</title>
 
 <style>
 
@@ -37,12 +36,10 @@ body{
   transition:.25s;
 }
 
-/* Цвет состояния */
 .cmp-green{ border-color:#34A853 !important; }
 .cmp-red{ border-color:#EA4335 !important; }
 .cmp-yellow{ border-color:#FBBC05 !important; }
 
-/* Верхняя строка */
 .cmp-top{
   display:flex;
   gap:10px;
@@ -182,21 +179,23 @@ body{
 }
 
 </style>
+</head>
+<body>
 
-<!-- === КОНЕЦ ЧАСТИ 1 === -->
-
-<!-- === СРАВНИВАТЕЛЬ / ЧАСТЬ 2 === -->
+<div class="cmp-wrapper">
+  <h1 class="cmp-title">Сравниватель</h1>
+  <div id="cmp-cards"></div>
+  <button class="cmp-add" id="cmpAddBtn">Добавить</button>
+</div>
 
 <script>
 
 let cardCounter = 0;
 
-/* Округление до 2 знаков */
 function round2(n){
   return parseFloat(n.toFixed(2));
 }
 
-/* Создание карточки */
 function createCard(){
 
   cardCounter++;
@@ -261,10 +260,8 @@ function createCard(){
   return card;
 }
 
-/* Навешивание событий */
 function attachEvents(card, id){
 
-  /* Удаление */
   card.querySelector(".cmp-delete").onclick = ()=>{
     const cards = document.querySelectorAll(".cmp-card");
     if(cards.length > 1){
@@ -273,7 +270,6 @@ function attachEvents(card, id){
     }
   };
 
-  /* Переключение режима */
   card.querySelectorAll(".mode").forEach(btn=>{
     btn.onclick = ()=>{
       card.dataset.type = btn.dataset.type;
@@ -291,7 +287,6 @@ function attachEvents(card, id){
     };
   });
 
-  /* Радио периода */
   card.querySelectorAll(`input[name="period-${id}"]`).forEach(r=>{
     r.onchange = ()=>{
       card.querySelector(".lifetime").style.display =
@@ -300,16 +295,13 @@ function attachEvents(card, id){
     };
   });
 
-  /* Радио единиц */
   card.querySelectorAll(`input[name="unit-${id}"]`).forEach(r=>{
     r.onchange = ()=> calculate(card, id);
   });
 
-  /* Любой ввод */
   card.addEventListener("input", ()=> calculate(card, id));
 }
 
-/* Расчёт */
 function calculate(card, id){
 
   const price = parseFloat(card.querySelector(".price").value);
@@ -320,7 +312,6 @@ function calculate(card, id){
     return;
   }
 
-  /* ТОВАР */
   if(card.dataset.type === "product"){
 
     const amount = parseFloat(card.querySelector(".amount").value);
@@ -357,7 +348,6 @@ function calculate(card, id){
     card.querySelector(".m2").textContent = perStandard + " ₽";
   }
 
-  /* РАСХОД */
   if(card.dataset.type === "expense"){
 
     const period = card.querySelector(`input[name="period-${id}"]:checked`).value;
@@ -381,13 +371,11 @@ function calculate(card, id){
   compare();
 }
 
-/* Очистка */
 function clearMetrics(card){
   card.querySelector(".m1").textContent = "—";
   card.querySelector(".m2").textContent = "—";
 }
 
-/* Сравнение */
 function compare(){
 
   const cards = document.querySelectorAll(".cmp-card");
@@ -416,16 +404,15 @@ function compare(){
   });
 }
 
-/* Кнопка добавить */
 document.getElementById("cmpAddBtn").onclick = ()=>{
   document.getElementById("cmp-cards").appendChild(createCard());
 };
 
-/* Первая карточка */
 document.addEventListener("DOMContentLoaded", ()=>{
   document.getElementById("cmp-cards").appendChild(createCard());
 });
 
 </script>
 
-<!-- === КОНЕЦ ЧАСТИ 2 === -->
+</body>
+</html>
